@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+- Removed horizontal rule lines from CLI status boxes
+- Docs: how tunnels work, kernel vs userspace, difference vs plain WireGuard outbound
+- Repo: hero banner, badges, docs/, Persian README, CONTRIBUTORS
+
 ## 2.0.0
 - Outbound CLI: arrow-key navigation, digit jump, blue accent theme
 - Web panel: Liquid Glass UI, floating bottom dock, live ping, traffic history charts
