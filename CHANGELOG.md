@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.7
+- CLI menu highlight: dark olive bar with yellow left edge and yellow [n] bracket (white bold label, gray description)
+
 ## 2.0.6
 - Fix: login password eye toggle is icon-only inside the field (no boxed border/background), 44px tap target
 
