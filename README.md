@@ -25,6 +25,16 @@ exit you choose, and manage everything from a terminal menu or a browser.
 
 ---
 
+## Screenshots
+
+### CLI
+
+![Outbound CLI](screenshots/cli.svg)
+
+### Web panel
+
+<img src="screenshots/panel.svg" alt="Outbound web panel" width="380">
+
 ## What it does
 
 Outbound turns one VPS into a multi-exit gateway. Each tunnel gets its own
