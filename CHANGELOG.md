@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.5
+- Fix: after a successful Update the CLI restarts itself into the new version (no need to close and reopen); non-TTY runs print a reopen hint instead
+- Version displays now use the v prefix (Outbound v2.0.5) in the CLI banner and panel Server info
+
 ## 2.0.4
 - Main menu: Web Panel is now 5, Watchdog is now 7 (word commands unchanged)
 
