@@ -1,13 +1,6 @@
 <div align="center">
 
-```
-   ██████╗ ██╗   ██╗████████╗██████╗  ██████╗ ██╗   ██╗███╗   ██╗██████╗
-  ██╔═══██╗██║   ██║╚══██╔══╝██╔══██╗██╔═══██╗██║   ██║████╗  ██║██╔══██╗
-  ██║   ██║██║   ██║   ██║   ██████╔╝██║   ██║██║   ██║██╔██╗ ██║██║  ██║
-  ██║   ██║██║   ██║   ██║   ██╔══██╗██║   ██║██║   ██║██║╚██╗██║██║  ██║
-  ╚██████╔╝╚██████╔╝   ██║   ██████╔╝╚██████╔╝╚██████╔╝██║ ╚████║██████╔╝
-   ╚═════╝  ╚═════╝    ╚═╝   ╚═════╝  ╚═════╝  ╚═════╝ ╚═╝  ╚═══╝╚═════╝
-```
+![Outbound](img/banner.svg)
 
 # Outbound
 
@@ -30,16 +23,6 @@ exit you choose, and manage everything from a terminal menu or a browser.
 
 ---
 
-## Screenshots
-
-### CLI
-
-![Outbound CLI](screenshots/cli.svg)
-
-### Web panel
-
-<img src="screenshots/panel.svg" alt="Outbound web panel" width="380">
-
 ## What it does
 
 Outbound turns one VPS into a multi-exit gateway. Each tunnel gets its own
@@ -56,7 +39,7 @@ for both IPv4 and IPv6.
 | `wg-manager-with-panel.sh` | The whole product in one script: CLI + embedded web panel |
 | `wgm-panel.py` | Web panel source (single-file Python 3, no dependencies) |
 | `docs/` | Installation, CLI, panel, backup, update and troubleshooting guides |
-| `screenshots/` | CLI and web panel screenshots |
+| `img/` | README banner |
 
 ## Quick Start
 
