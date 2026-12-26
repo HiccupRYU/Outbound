@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Outbound Web Panel — web UI for Outbound 2.0.1.
+Outbound Web Panel — web UI for Outbound 2.0.2.
 
 Copyright (C) 2026 HiccupRYU. AGPL-3.0.
 
@@ -63,7 +63,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "2.0.1"  # aligned with Outbound 2.0.1
+VERSION = "2.0.2"  # aligned with Outbound 2.0.2
 WG_DIR = os.environ.get("WGM_WG_DIR", "/etc/wireguard")
 PANEL_CONFIG = os.environ.get("WGM_PANEL_CONFIG", os.path.join(WG_DIR, ".wgm-panel.json"))
 IP_CACHE = os.path.join(WG_DIR, ".ip-country-cache")   # same cache Outbound uses
@@ -937,7 +937,7 @@ def system_info():
         "cores": os.cpu_count() or 1,
         "os": os_name,
         "os_short": os_short,
-        "wgm_version": "Outbound 2.0.1",
+        "wgm_version": "Outbound 2.0.2",
         "uptime": uptime,
         "rx_rate": rxr, "tx_rate": txr,
         "kernel": os.uname().release if hasattr(os, "uname") else "?",
@@ -5038,7 +5038,7 @@ function render(){
     </div>
     <div class="mcard srvCard"><div class="infoGrid">
         ${kv2("Host",esc(s.hostname))}
-        ${kv2("Version",esc(s.wgm_version||"Outbound 2.0.1"))}
+        ${kv2("Version",esc(s.wgm_version||"Outbound 2.0.2"))}
         ${kv2("OS",esc(s.os_short||s.os||"Linux"))}
         ${kv2("Location",esc(locationText(s)),"location")}
         ${kv2("ISP",esc(s.isp||"—"),"isp")}

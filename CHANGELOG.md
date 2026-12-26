@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.2
+- Fix: Update menu falls back to the main branch (raw VERSION + script, with confirm) when no GitHub release is published, instead of failing the update check
+
 ## 2.0.1
 - Removed horizontal rule lines from CLI status boxes
 - Docs: how tunnels work, kernel vs userspace, difference vs plain WireGuard outbound
