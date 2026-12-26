@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Outbound Web Panel — web UI for Outbound 2.0.5.
+Outbound Web Panel — web UI for Outbound 2.0.6.
 
 Copyright (C) 2026 HiccupRYU. AGPL-3.0.
 
@@ -63,7 +63,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "2.0.5"  # aligned with Outbound 2.0.5
+VERSION = "2.0.6"  # aligned with Outbound 2.0.6
 WG_DIR = os.environ.get("WGM_WG_DIR", "/etc/wireguard")
 PANEL_CONFIG = os.environ.get("WGM_PANEL_CONFIG", os.path.join(WG_DIR, ".wgm-panel.json"))
 IP_CACHE = os.path.join(WG_DIR, ".ip-country-cache")   # same cache Outbound uses
@@ -937,7 +937,7 @@ def system_info():
         "cores": os.cpu_count() or 1,
         "os": os_name,
         "os_short": os_short,
-        "wgm_version": "Outbound v2.0.5",
+        "wgm_version": "Outbound v2.0.6",
         "uptime": uptime,
         "rx_rate": rxr, "tx_rate": txr,
         "kernel": os.uname().release if hasattr(os, "uname") else "?",
@@ -3184,9 +3184,12 @@ transition:border-color .22s ease,box-shadow .22s ease;font-variant-numeric:tabu
 #login input::placeholder{color:var(--faint)}
 #login input:hover{border-color:var(--ln2)}
 #login input:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
-#login .toggle{line-height:0;position:absolute;right:6px;width:32px;height:32px;border:0;background:transparent;
-color:var(--dim);cursor:pointer;display:grid;place-items:center;border-radius:8px;padding:0}
-#login .toggle:hover{color:var(--tx);background:var(--sunk)}
+#login .toggle{line-height:0;position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:transparent;
+box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+color:var(--dim);cursor:pointer;display:grid;place-items:center;border-radius:0 16px 16px 0;padding:0}
+#login .toggle:hover{color:var(--tx);background:transparent;box-shadow:none}
+#login .toggle:active{transform:none;background:transparent;box-shadow:none}
+#login .toggle:focus-visible{outline:2px solid var(--ac);outline-offset:-4px}
 #login .toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #login .err{display:none;align-items:center;gap:7px;font-size:12px;color:var(--er);text-align:left}
 #login .err.on{display:flex}
@@ -5038,7 +5041,7 @@ function render(){
     </div>
     <div class="mcard srvCard"><div class="infoGrid">
         ${kv2("Host",esc(s.hostname))}
-        ${kv2("Version",esc(s.wgm_version||"Outbound v2.0.5"))}
+        ${kv2("Version",esc(s.wgm_version||"Outbound v2.0.6"))}
         ${kv2("OS",esc(s.os_short||s.os||"Linux"))}
         ${kv2("Location",esc(locationText(s)),"location")}
         ${kv2("ISP",esc(s.isp||"—"),"isp")}
