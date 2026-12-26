@@ -142,6 +142,7 @@ and tunnels are kept.
 - [Backup & restore](docs/backup-restore.md)
 - [Updates](docs/updates.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [How it works](docs/how-it-works.md)
 - [Architecture](docs/architecture.md)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
