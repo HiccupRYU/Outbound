@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.3
+- Uniform CLI line spacing in submenus (one blank after header, status rows consecutive, one blank before menu items)
+
 ## 2.0.2
 - Fix: Update menu falls back to the main branch (raw VERSION + script, with confirm) when no GitHub release is published, instead of failing the update check
 
