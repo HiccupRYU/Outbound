@@ -20,6 +20,11 @@ exit you choose, and manage everything from a terminal menu or a browser.
 ![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Linux-lightgrey)
 ![WireGuard](https://img.shields.io/badge/WireGuard-required-orange)
+[![GitHub stars](https://img.shields.io/github/stars/HiccupRYU/Outbound?style=social)](https://github.com/HiccupRYU/Outbound/stargazers)
+[![GitHub downloads](https://img.shields.io/github/downloads/HiccupRYU/Outbound/total)](https://github.com/HiccupRYU/Outbound/releases)
+[![GitHub release](https://img.shields.io/github/v/release/HiccupRYU/Outbound)](https://github.com/HiccupRYU/Outbound/releases)
+
+[English](README.md) · [فارسی](README_FA.md) · [Quick Start](#quick-start) · [Features](#features) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -44,7 +49,36 @@ Routing is **fail-closed**: if a tunnel drops, its marked traffic hits a
 blackhole route instead of leaking through the server's main connection,
 for both IPv4 and IPv6.
 
+## What's inside
+
+| File | What it is |
+|---|---|
+| `wg-manager-with-panel.sh` | The whole product in one script: CLI + embedded web panel |
+| `wgm-panel.py` | Web panel source (single-file Python 3, no dependencies) |
+| `docs/` | Installation, CLI, panel, backup, update and troubleshooting guides |
+| `screenshots/` | CLI and web panel screenshots |
+
+## Quick Start
+
+1. **Install**
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/HiccupRYU/Outbound/main/wg-manager-with-panel.sh -o wg-manager-with-panel.sh
+   sudo bash wg-manager-with-panel.sh
+   ```
+2. **Add a tunnel** — `sudo outbound` → **1 Setup**, paste or upload a WireGuard `.conf`.
+3. **Check routing** — type `check` in the CLI; every tunnel should show its exit IP with no leak warnings.
+4. **Open the web panel** — menu **7 Web Panel** shows the panel URL and login code; open it in your browser and sign in.
+
 ## Features
+
+| Area | Highlights |
+|---|---|
+| Tunnels | Setup one/bulk/best-pick, manage, replace, rename, health, link test |
+| Routing | Per-tunnel fwmark + table, fail-closed blackhole IPv4/IPv6, Xray outbounds JSON |
+| Web panel | Live ping/charts/history, logs + diagnosis, root terminal, dark/light + accents |
+| Operations | Watchdog auto-reconnect, BBR/optimize, backup & restore, GitHub update, uninstall |
+| Security | Secret path + login code, rate limit, CSRF, keys never sent to browser |
+
 
 ### CLI (`sudo outbound`)
 - Arrow-key navigation with highlight, digit jump, and typed word commands
@@ -118,6 +152,21 @@ it, reinstalls, restores your settings, and reports the result. The web
 panel auto-updates with the script; your panel URL, login code, port,
 and tunnels are kept.
 
+## Documentation
+
+- [Installation](docs/installation.md)
+- [CLI menu](docs/cli-menu.md)
+- [Web panel](docs/web-panel.md)
+- [Backup & restore](docs/backup-restore.md)
+- [Updates](docs/updates.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Architecture](docs/architecture.md)
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=HiccupRYU/Outbound&type=Date)](https://star-history.com/#HiccupRYU/Outbound&Date)
+
 ## Security notes
 
 - The web panel is protected by a secret URL path plus a login code,
@@ -136,7 +185,7 @@ and tunnels are kept.
 Outbound is free software licensed under the
 [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
 
-Panel and CLI design adapted from
-[BackPack](https://github.com/AminMGMT/BackPack) by Amin Mohammadi
-(AminMGMT), AGPL-3.0. WireGuard is a registered trademark of Jason A.
+Based on BackPack by Amin Mohammadi (AminMGMT) https://github.com/AminMGMT/BackPack
+
+WireGuard is a registered trademark of Jason A.
 Donenfeld; this project is not affiliated with the WireGuard project.
