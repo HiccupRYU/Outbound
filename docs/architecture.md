@@ -5,3 +5,8 @@
 - **Watchdog** — timer that restarts tunnels with stale handshakes.
 - **Update** — GitHub release download with backup, verification, reinstall and restore.
 
+
+## Kernel vs userspace
+
+- **Traffic:** kernel — WireGuard kernel module via `wg-quick`, kernel policy routing (fwmark + per-tunnel tables, fail-closed blackhole).
+- **Management:** userspace — Bash CLI, Python 3 stdlib web panel, Bash watchdog on a systemd timer.
