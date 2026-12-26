@@ -9,7 +9,7 @@
 Run many WireGuard exits on one server, route marked traffic through the
 exit you choose, and manage everything from a terminal menu or a browser.
 
-![Version](https://img.shields.io/badge/version-2.0.3-blue)
+![Version](https://img.shields.io/badge/version-2.0.4-blue)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Linux-lightgrey)
 ![WireGuard](https://img.shields.io/badge/WireGuard-required-orange)
@@ -50,7 +50,7 @@ for both IPv4 and IPv6.
    ```
 2. **Add a tunnel** — `sudo outbound` → **1 Setup**, paste or upload a WireGuard `.conf`.
 3. **Check routing** — type `check` in the CLI; every tunnel should show its exit IP with no leak warnings.
-4. **Open the web panel** — menu **7 Web Panel** shows the panel URL and login code; open it in your browser and sign in.
+4. **Open the web panel** — menu **5 Web Panel** shows the panel URL and login code; open it in your browser and sign in.
 
 ## Features
 
@@ -70,9 +70,9 @@ for both IPv4 and IPv6.
   check, link test, remove
 - **Outbounds** — ready-to-paste Xray JSON for every tunnel
 - **Backup & Restore** — all settings in one file, restore with safety checks
-- **Watchdog** — auto-reconnect stale tunnels
-- **Optimize** — BBR, fq qdisc, and sysctl buffer tuning
 - **Web Panel** — port, login code, secret path, certificate, restart/stop
+- **Optimize** — BBR, fq qdisc, and sysctl buffer tuning
+- **Watchdog** — auto-reconnect stale tunnels
 - **System** — install WireGuard, migrate old configs, routing check
 - **Update** — update from GitHub with backup, verification, and restore
 - **Uninstall** — complete clean removal (tunnel configs kept unless you say so)
@@ -114,9 +114,9 @@ sudo outbound
   02 ─ Manage              tunnels, status, health, tests
   03 ─ Outbounds           Xray JSON for every tunnel
   04 ─ Backup & Restore    all settings in one file
-  05 ─ Watchdog            auto-reconnect stale tunnels
+  05 ─ Web Panel           link, login code, port
   06 ─ Optimize            BBR, buffers, limits
-  07 ─ Web Panel           link, login code, port
+  07 ─ Watchdog            auto-reconnect stale tunnels
   08 ─ System              install, migrate, check
   09 ─ Update              latest version from GitHub
   10 ─ Uninstall           remove everything
@@ -157,7 +157,7 @@ and tunnels are kept.
   never sent to the browser.
 - The panel terminal is a **root shell** — the login code is as powerful
   as SSH. Keep it secret, rotate it if it is ever exposed, and prefer
-  HTTPS (menu 7 → Certificate) or an SSH tunnel over plain HTTP.
+  HTTPS (menu 5 → Certificate) or an SSH tunnel over plain HTTP.
 - ⚠️ **Backups contain private keys.** A backup file can impersonate
   every tunnel in it. Store backups somewhere private, never publish
   them, and treat them like passwords.

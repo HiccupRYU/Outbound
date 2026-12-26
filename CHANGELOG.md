@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.4
+- Main menu: Web Panel is now 5, Watchdog is now 7 (word commands unchanged)
+
 ## 2.0.3
 - Uniform CLI line spacing in submenus (one blank after header, status rows consecutive, one blank before menu items)
 

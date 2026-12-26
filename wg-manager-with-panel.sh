@@ -4,13 +4,13 @@ if ! sudo tee /usr/local/bin/wg-manager.new > /dev/null << 'MAIN_EOF'
 #!/bin/bash
 # ==================================================
 # Outbound - original "signal" CLI (fixed theme)
-# + Web Panel (menu 7 / webpanel): Liquid Glass panel on port 7788
+# + Web Panel (menu 5 / webpanel): Liquid Glass panel on port 7788
 # The CLI look is Outbound's own: /\ mark, 01 - rows, plain aligned status rows,
 # bold white / blue / gray, red for danger only. No Theme menu.
 # Web panel: Liquid Glass UI, AGPL-3.0.
 # ==================================================
 
-OUTBOUND_VERSION="2.0.3"
+OUTBOUND_VERSION="2.0.4"
 WG_DIR="/etc/wireguard"
 ADD_DIR="/root/wg-add"
 IMPORT_DIR="$ADD_DIR"
@@ -3207,7 +3207,7 @@ system_menu() {
 # ==================================================
 # 19) WEB PANEL (port 7788)
 # The panel is a single Python 3 file (stdlib only), embedded below as
-# gzip+base64 so this script stays fully self-contained: menu 7 installs
+# gzip+base64 so this script stays fully self-contained: menu 5 installs
 # it to /usr/local/bin/wgm-panel and runs it as the wgm-panel systemd
 # service. It manages the same /etc/wireguard/*.conf files as this CLI.
 # ==================================================
@@ -3226,7 +3226,7 @@ panel_write_binary() {
   ( set -o pipefail; base64 -d <<'WGM_PANEL_B64' | gunzip > "$tmp" 2>/dev/null )
 H4sIAAAAAAACA9S9+37bRpIw+r+eAouMTkCbpEjZVhw6jFexZVtfZElHksfJyhosRIASIpJgAFCX
 xJ7fPMQ+w/dg8ySnLt2NbqABUnYyOyezaxFAX6urq6uq6/LVf2wssnTjPJ5tRLNrZ36XXyazR2uu
-664dLPLzZDELnffRuXMYzKKJ889//I9zA0/vdp1xkjqqxGa3133UXVt7kczv0vjiMne8Fy1ns7e5
+664dLPLzZDELnffRuXMYzKKJ889//I9zA0/vdp1xkjqqxGa3133cXVt7kczv0vjiMne8Fy1ns7e5
 5byJR6PF/Ojnd11n+/XhXucRFF1bO45nF5OoM44nUds5pE6dR06WB7MwSENnEp+nQXrnJLPJXdc5
 WsycIHPSJMnhjZNfRs5fD48Ha2sO/CdG7NxcTDtzHGR3fudo/32FraY51aLvjjdLnHdHe/CUX26M
 khDep/Esj8JWfYOdTnaZ3IgGqbjWoGzMeehMkot45mCjTW2lURblHeoa27uIZlEa5JETOLPoRmvD
@@ -4356,7 +4356,7 @@ Z2k8D4sTr4ZyZcehRhCgeMW836cn2p4XS3r6cFWYMeqJimfDC8Mi3bO3Yss/TdkEsuDk4ZiV+nO5
 zFKJOuBI66WZs33xd5oyrQ9tNC47j25k4lbodGPHeJNOom1iDBQmqNDgh1KDszsbLA3CNMnEiI8q
 /HiezlTkKaZRi7utrOhM/YEtlo1IDnd+4g6E1Q7j10050eIC8y2OYOyWaGJrLIqNqPyQ1AhOMJMv
 MrZOGt+kZ9NtSURfUf85H2+oLwddHOo3JtWQErNX9f7easZfQ/8dlxTmobreQYVtWlhmj8Z6i3x2
-wTzIjm/WfTzxZhFAELWnC8skn4cxZG02+VbkGFOqYj9ns3yIFHJS8vLk7OOFvPr82cq/Vput5lpY
+wTzIjm/WfTzxZhFAELWnC8skn4cxZG02+VbkGFOqYj9ns3yIFHJS8vLk7OOFvPr82cq/Vput5npY
 Uf39vq45yT9y9KzPn/GbKr8Zjs+vqupAWDY3fY7UE++lPIriUL8Jy1Vf7+/p/ob5lDr567/9j5Cq
 0ENV6b2LdV3cmlWWy/005XBq8fHZXH5S+XP+QU3Lj4rWXyCaZW4HoqR/SGykP2gAC1LRcltG9mnX
 QS9DVDmuTaQiElNsdj2C94CHRAqV1HENbtxsLDdzti96cwurDeOn2UbMNs3J61ysXnJFtwW1YdwW
@@ -4940,7 +4940,7 @@ WYoqxtcDsqSX8wz93j3cqOdT3IRM84h6m9tcocxqbQ9d7cOsJzorCm8J1TYPA8PE2I712IZg0uE/
 nvh1vPvDyc7Rh1beVn9lht39k1J6Oei5VNOSc19f01ToNraDUMEjg2mM4fB87RvIgFEfrx6Nt5JM
 FCtZ5YAZSdt7AwGA1kDz1og0QfXXO5rNMaSHhWpjg1cr/eLD9VCtxPo5cs4qq9l8PT2sceLKqCW4
 UTvaq1W1eKVYXp2Z7fsoE18rkogB+WN4ex4FyXAXrxeTeZwVBsOqf67nysqplotUGOhWrLs0Nfp9
-1Bn3++I+GCdxeAPCOWmSYcb8Xzh9Rve8pQUA
+1Bn3++I+GCdxeAPCOWmSYcb8Xx4Lq+O8pQUA
 WGM_PANEL_B64
   local rc=$?
   if [ $rc -ne 0 ] || [ ! -s "$tmp" ]; then rm -f "$tmp"; return 1; fi
@@ -5589,24 +5589,24 @@ main_menu() {
     ui_item 2 "Manage"     "tunnels, status, health, tests"
     ui_item 3 "Outbounds"  "Xray JSON for every tunnel"
     ui_item 4 "Backup & Restore" "tunnels + settings in one file"
-    ui_item 5 "Watchdog"   "auto-reconnect stale tunnels"
+    ui_item 5 "Web Panel"  "link, login code, port"
     ui_item 6 "Optimize"   "BBR, buffers, limits"
-    ui_item 7 "Web Panel"  "link, login code, port"
+    ui_item 7 "Watchdog"   "auto-reconnect stale tunnels"
     ui_item 8 "System"     "install, migrate, check"
     ui_item 9 "Update"     "latest version from GitHub"
     ui_item 10 "Uninstall" "remove everything" "$RED" "$RED"
     ui_item 0 "Exit"       ""
     echo ""
-    _choice_loop choice 10 0 "$(menu_prompt main)" setup manage outbounds backup watchdog optimize webpanel system update check migrate exit q
+    _choice_loop choice 10 0 "$(menu_prompt main)" setup manage outbounds backup webpanel optimize watchdog system update check migrate exit q
 
     case $choice in
       1|setup) add_tunnel ;;
       2|manage) manage_menu ;;
       3|outbounds) show_outbounds ;;
       4|backup) backup_menu ;;
-      5|watchdog) watchdog_menu ;;
+      5|webpanel) panel_menu ;;
       6|optimize) optimize_menu ;;
-      7|webpanel) panel_menu ;;
+      7|watchdog) watchdog_menu ;;
       8|system) system_menu ;;
       9|update) update_menu ;;
       10) uninstall_all ;;

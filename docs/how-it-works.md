@@ -181,6 +181,6 @@ one, you can do in the other.
 - Backups contain private keys — treat a backup file like a password.
 - The panel is protected by a secret URL path plus a login code; its
   terminal is a root shell, so the code is as powerful as SSH.
-  Prefer HTTPS (menu 7 → Certificate) or an SSH tunnel.
+  Prefer HTTPS (menu 5 → Certificate) or an SSH tunnel.
 - Private keys never appear in panel API responses or generated
   Xray JSON.
