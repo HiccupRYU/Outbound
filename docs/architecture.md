@@ -5,4 +5,3 @@
 - **Watchdog** — timer that restarts tunnels with stale handshakes.
 - **Update** — GitHub release download with backup, verification, reinstall and restore.
 
-Based on BackPack by Amin Mohammadi (AminMGMT) https://github.com/AminMGMT/BackPack

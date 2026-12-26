@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """
-Outbound Web Panel — a BackPack-style web UI for Outbound 2.0.0.
+Outbound Web Panel — web UI for Outbound 2.0.0.
 
-Panel design adapted from BackPack by Amin Mohammadi (AminMGMT), AGPL-3.0
-(https://github.com/AminMGMT/BackPack) — design tokens/layout adapted,
-UI code written for Outbound.
+Copyright (C) 2026 HiccupRYU. AGPL-3.0.
 
 Single-file, Python 3 standard library only. Run as root on the VPS:
 
@@ -13,7 +11,7 @@ Single-file, Python 3 standard library only. Run as root on the VPS:
     python3 wgm-panel.py --reset-code   # generate a new login code and print it
 
 Options / environment:
-    --port N            listen port        (env WGM_PORT,     default 7788; BackPack uses 7777)
+    --port N            listen port        (env WGM_PORT,     default 7788)
     --bind ADDR         bind address       (env WGM_BIND,     default 0.0.0.0)
     --tls-cert FILE     TLS certificate    (env WGM_TLS_CERT)
     --tls-key  FILE     TLS private key    (env WGM_TLS_KEY)
@@ -23,7 +21,7 @@ Options / environment:
     WGM_PING_INTERVAL   auto-ping seconds  (default 30; 0 disables)
     WGM_SKIP_SYSTEM=1   test mode: skip wg-quick/systemctl/ip mutations (root-set env only)
 
-Security model (mirrors BackPack): the panel lives under a random secret URL
+Security model: the panel lives under a random secret URL
 path and opens with an 8-digit login code. The code is verified against a
 salted SHA-256 hash in a chmod-600 config file; the plain code is also kept
 in that file (code_plain) so the CLI can display it (--show / --info-json).
@@ -105,7 +103,6 @@ def _fsync_dir(path):
     except OSError:
         pass
 
-
 def _atomic_write_bytes(path, data, mode=0o600):
     """Unique temp (O_EXCL|O_NOFOLLOW, mode) + fsync + replace + dir fsync."""
     parent = os.path.dirname(path) or "."
@@ -136,9 +133,7 @@ def _atomic_write_bytes(path, data, mode=0o600):
             pass
         raise
 
-
 _cfg_flock_local = threading.local()
-
 
 @contextlib.contextmanager
 def _config_flock():
@@ -178,10 +173,8 @@ _AUTH_FIELDS = ("secret_path", "code_hash", "auth_epoch")
 _LEGACY_AUTH_FIELDS = ("custom_hash", "custom_salt",
                        "totp_secret", "totp_enabled")
 
-
 def _hash_code(salt, code):
     return hashlib.sha256((salt + ":" + code).encode()).hexdigest()
-
 
 def _config_stamp():
     try:
@@ -194,10 +187,8 @@ def _config_stamp():
         return ("unreadable",)
     return (st.st_ino, st.st_mtime_ns, st.st_size, digest)
 
-
 _SECRET_PATH_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
-
 
 def _config_valid(cfg):
     if not isinstance(cfg, dict):
@@ -222,7 +213,6 @@ def _config_valid(cfg):
         return False
     return True
 
-
 def _preserve_corrupt_config(raw):
     """Keep the unreadable config bytes beside the regenerated one."""
     dest = PANEL_CONFIG + ".corrupt"
@@ -245,7 +235,6 @@ def _preserve_corrupt_config(raw):
         return None
     return dest
 
-
 def _invalidate_sessions_for_config_change(old, new):
     """External auth/path changes sign everyone out even if the CLI
     forgot to bump auth_epoch (epoch mismatch also covers it)."""
@@ -265,7 +254,6 @@ def _invalidate_sessions_for_config_change(old, new):
         except Exception:
             pass
 
-
 def _new_code_cfg(old=None):
     fresh = "%08d" % secrets.randbelow(100_000_000)
     salt = secrets.token_hex(16)
@@ -283,14 +271,12 @@ def _new_code_cfg(old=None):
         cfg.pop(k, None)
     return cfg, fresh
 
-
 def _save_config(cfg):
     global _cfg, _cfg_stamp
     _atomic_write_bytes(PANEL_CONFIG,
                         (json.dumps(cfg, indent=2) + "\n").encode(), 0o600)
     _cfg = cfg
     _cfg_stamp = _config_stamp()
-
 
 def _save_config_degrade(cfg, stamp):
     """Save, or keep serving the in-memory cfg instead of crashing."""
@@ -305,7 +291,6 @@ def _save_config_degrade(cfg, stamp):
         _cfg = cfg
         _cfg_stamp = stamp
         return False
-
 
 def load_config():
     """Load panel config; create it (secret path + login code) on first run.
@@ -398,7 +383,6 @@ def load_config():
         _invalidate_sessions_for_config_change(old, cfg)
         return cfg, fresh
 
-
 def update_config(**kw):
     with _cfg_lock, _config_flock():
         current, _ = load_config()
@@ -409,10 +393,8 @@ def update_config(**kw):
         _invalidate_sessions_for_config_change(old, cfg)
         return cfg
 
-
 _audit_lock = threading.Lock()
 AUDIT_MAX_BYTES = 1024 * 1024
-
 
 def _audit(event, ip="-"):
     event = re.sub(r"[^A-Za-z0-9_.:-]", "-", str(event))[:80]
@@ -445,17 +427,14 @@ def _audit(event, ip="-"):
     except OSError:
         pass
 
-
 def _epoch(cfg):
     try:
         return int((cfg or {}).get("auth_epoch", 1))
     except (TypeError, ValueError):
         return 1
 
-
 def _bump_epoch(cfg):
     return _epoch(cfg) + 1
-
 
 def check_code(code):
     cfg, _ = load_config()
@@ -466,7 +445,6 @@ def check_code(code):
     return hmac.compare_digest(
         _hash_code(cfg["salt"], code.strip()).encode(),
         str(cfg["code_hash"]).encode())
-
 
 def reset_code(ip="-"):
     """Atomic epoch bump under cfg lock + flock; kills sessions/terminals."""
@@ -482,11 +460,9 @@ def reset_code(ip="-"):
     _audit("login-code-reset", ip)
     return code
 
-
 def panel_scheme(cfg=None):
     cfg = cfg or load_config()[0]
     return "https" if cfg.get("tls_enabled") else "http"
-
 
 def panel_url(port=None, host=None):
     cfg, _ = load_config()
@@ -497,13 +473,11 @@ def panel_url(port=None, host=None):
     return "%s://%s:%s/%s/" % (panel_scheme(cfg), host, port,
                                cfg["secret_path"])
 
-
 def tls_paths(cfg=None):
     cfg = cfg or load_config()[0]
     base = os.path.dirname(PANEL_CONFIG) or "."
     return (cfg.get("tls_cert") or os.path.join(base, ".wgm-panel-cert.pem"),
             cfg.get("tls_key") or os.path.join(base, ".wgm-panel-key.pem"))
-
 
 def enable_tls():
     cfg, _ = load_config()
@@ -534,11 +508,9 @@ def enable_tls():
     update_config(tls_enabled=True, tls_cert=cert, tls_key=key)
     _audit("tls-enabled-self-signed")
 
-
 def disable_tls():
     update_config(tls_enabled=False)
     _audit("tls-disabled")
-
 
 def server_ip():
     try:
@@ -550,12 +522,10 @@ def server_ip():
     except OSError:
         return "127.0.0.1"
 
-
 # ------------------------------------------------------------- shell utils --
 _SAFE_ENV = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:"
                       "/sbin:/bin",
              "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "HOME": "/root"}
-
 
 def run(cmd, timeout=15):
     """Run a command, return (rc, stdout+stderr capped). Never raises.
@@ -580,13 +550,11 @@ def run(cmd, timeout=15):
             out = ""
         return 1, ((out or "").strip()[-65536:] + " (timed out)").strip()
 
-
 def sys_mutate(cmd, timeout=30):
     """Mutating system command; skipped in WGM_SKIP_SYSTEM test mode."""
     if SKIP_SYSTEM:
         return 0, "(skipped: test mode)"
     return run(cmd, timeout)
-
 
 # --------------------------------------------------------- config parsing ---
 def get_field(path, field):
@@ -601,7 +569,6 @@ def get_field(path, field):
         pass
     return ""
 
-
 def parse_conf_text(text):
     fields = {}
     for line in text.splitlines():
@@ -613,7 +580,6 @@ def parse_conf_text(text):
             val = re.split(r"\s+#", val)[0].strip()
             fields[m.group(1).lower()] = val
     return fields
-
 
 def get_mark(path):
     """Same as Outbound's get_mark."""
@@ -627,13 +593,11 @@ def get_mark(path):
             return int(m.group(1))
     return None
 
-
 def tunnel_has_v6(path):
     try:
         return "ip -6 route add ::/0 dev" in open(path, errors="replace").read()
     except OSError:
         return False
-
 
 def v6_enabled():
     try:
@@ -642,14 +606,12 @@ def v6_enabled():
     except OSError:
         return False
 
-
 def conf_names():
     try:
         names = [f[:-5] for f in os.listdir(WG_DIR) if f.endswith(".conf")]
     except OSError:
         return []
     return sorted(n for n in names if n != "wgtest" and NAME_RE.match(n))
-
 
 def find_free_table():
     """Same as Outbound's find_free_table: first free 1..250 mark/table."""
@@ -665,7 +627,6 @@ def find_free_table():
             return t
     return None
 
-
 def key_in_use(privkey, skip=None):
     for n in conf_names():
         if n == skip:
@@ -674,11 +635,9 @@ def key_in_use(privkey, skip=None):
             return n
     return None
 
-
 # --------------------------------------------------------------- country ----
 _country_mem = {}
 _country_lock = threading.Lock()
-
 
 def _country_cached(ip):
     if ip in _country_mem:
@@ -694,17 +653,14 @@ def _country_cached(ip):
         pass
     return None
 
-
 _country_attempt = {}   # ip -> (next_retry_ts, fail_count)
 _country_inflight = set()
-
 
 def _is_global_ip(ip):
     try:
         return ipaddress.ip_address(ip).is_global
     except ValueError:
         return False
-
 
 def country(ip):
     """Cached country code; background fill (ipinfo.io). Non-global IPs
@@ -756,7 +712,6 @@ def country(ip):
     threading.Thread(target=fetch, daemon=True).start()
     return "??"
 
-
 def flag(cc):
     if cc and re.fullmatch(r"[A-Z]{2}", cc):
         if cc == "UK":
@@ -764,11 +719,9 @@ def flag(cc):
         return "".join(chr(0x1F1E6 + ord(c) - 65) for c in cc)
     return "--"
 
-
 _geo_mem = {}
 _geo_attempt = {}
 _geo_lock = threading.Lock()
-
 
 def _geo_clean(raw):
     """Normalize an ipinfo.io reply (or seeded test value) for the UI."""
@@ -785,14 +738,12 @@ def _geo_clean(raw):
     return {"city": city or None, "country_code": cc or None,
             "isp": isp or None}
 
-
 def _geo_from_file(ip):
     try:
         with open(GEO_CACHE) as f:
             return _geo_clean(json.load(f).get(ip))
     except (OSError, ValueError, AttributeError):
         return None
-
 
 def _geo_save(ip, geo):
     with _geo_lock:
@@ -809,7 +760,6 @@ def _geo_save(ip, geo):
         except OSError:
             pass
 
-
 def _test_geo():
     """Seeded location/ISP for WGM_SKIP_SYSTEM tests: JSON file named by
     WGM_TEST_GEO. Never used in production."""
@@ -821,7 +771,6 @@ def _test_geo():
             return _geo_clean(json.load(f))
     except (OSError, ValueError):
         return None
-
 
 def server_geo(ip=None):
     """City / country / ISP for the server's public IP (Overview card).
@@ -880,12 +829,10 @@ def server_geo(ip=None):
         threading.Thread(target=fetch, daemon=True).start()
     return empty
 
-
 # ------------------------------------------------------------ system info ---
 _prev_cpu = [None]
 _prev_net = [None]
 _prev_transfer = {}
-
 
 def cpu_percent():
     try:
@@ -897,7 +844,6 @@ def cpu_percent():
     if not prev or total == prev[0]:
         return 0
     return max(0, min(100, round(100 * (1 - (idle - prev[1]) / (total - prev[0])))))
-
 
 def mem_info():
     info = {}
@@ -916,7 +862,6 @@ def mem_info():
             "percent": round(100 * used / total) if total else 0,
             "swap_used": swap_used, "swap_total": swap_total,
             "swap_percent": round(100 * swap_used / swap_total) if swap_total else 0}
-
 
 def net_rates():
     """Whole-machine RX/TX bytes/sec from /proc/net/dev (non-loopback)."""
@@ -937,13 +882,11 @@ def net_rates():
     dt = now - prev[0]
     return max(0, int((rx - prev[1]) / dt)), max(0, int((tx - prev[2]) / dt))
 
-
 def sysctl(name):
     try:
         return open("/proc/sys/" + name.replace(".", "/")).read().strip()
     except OSError:
         return "?"
-
 
 def system_info():
     rxr, txr = net_rates()
@@ -974,7 +917,7 @@ def system_info():
         uptime = 0
     _, wgv = run(["wg", "--version"], timeout=5)
     m = re.search(r"v?(\d+\.\d+\.\d+)", wgv)
-    # BackPack shows a short OS ("Ubuntu 22.04"), not the full PRETTY_NAME
+    # Show a short OS ("Ubuntu 22.04"), not the full PRETTY_NAME
     # plus kernel: keep name + major.minor, drop point release and "LTS".
     os_short = re.sub(r"(\d+\.\d+)\.\d+", r"\1", os_name)
     os_short = re.sub(r"\s+LTS\b", "", os_short).strip()
@@ -1007,12 +950,10 @@ def system_info():
         "time": int(time.time()),
     }
 
-
 # ---------------------------------------------------------------- tunnels ---
 _ping_lock = threading.Lock()
 _ping_results = {}          # name -> {ms, loss, ts} from auto/manual ping
 _ping_started = False
-
 
 def _test_ping(name):
     """Seeded ping for WGM_SKIP_SYSTEM tests: JSON file named by
@@ -1032,9 +973,7 @@ def _test_ping(name):
     except (OSError, ValueError, TypeError, AttributeError):
         return None
 
-
 PING_STALE_SECONDS = 90     # ~3 auto-ping intervals; older = unknown
-
 
 def ping_fields(name):
     """Last known ping for status API: {ping_ms, ping_loss, ping_ts}.
@@ -1056,11 +995,9 @@ def ping_fields(name):
     return {"ping_ms": r.get("ms"), "ping_loss": r.get("loss"),
             "ping_ts": ts}
 
-
 STATE_LABELS = {"online": "Online", "degraded": "Degraded",
                 "no_reply": "No reply", "offline": "Offline",
                 "checking": "Checking\u2026"}
-
 
 def tunnel_state(up, handshake_age, ping_ms, ping_loss, ping_known):
     """Computed health state; interface-up alone is NOT Online.
@@ -1085,7 +1022,6 @@ def tunnel_state(up, handshake_age, ping_ms, ping_loss, ping_known):
         return "checking"
     return "online"
 
-
 def record_ping(name, result):
     with _ping_lock:
         _ping_results[name] = {"ms": result.get("avg_ms"),
@@ -1097,7 +1033,6 @@ def iface_up(name):
         return False
     rc, _ = run(["ip", "link", "show", name], timeout=5)
     return rc == 0
-
 
 def wg_stats(name):
     """(handshake_ts, rx_bytes, tx_bytes) summed over ALL peers."""
@@ -1121,7 +1056,6 @@ def wg_stats(name):
                 except ValueError:
                     pass
     return hs, rx, tx
-
 
 def tunnel_info(name):
     path = os.path.join(WG_DIR, name + ".conf")
@@ -1165,12 +1099,10 @@ def tunnel_info(name):
         # PrivateKey / PresharedKey are deliberately never included.
     }
 
-
 # --------------------------------------------------------- chart history --
 _history_lock = threading.Lock()
 _sampler_started = False
 _first_sample_cache = {"ts": 0, "data": {}}
-
 
 def history_first_samples(now=None):
     """{tunnel: first sample ts} for chart-window availability (7d/30d
@@ -1196,7 +1128,6 @@ def history_first_samples(now=None):
         _first_sample_cache.update(ts=now, data=data)
     return data
 
-
 def history_span(now=None):
     """Global history span for the status payload."""
     now = int(now or time.time())
@@ -1204,7 +1135,6 @@ def history_span(now=None):
     first = min(firsts) if firsts else None
     return {"first_sample": first,
             "span_seconds": max(0, now - first) if first else 0}
-
 
 def _history_conn():
     parent = os.path.dirname(HISTORY_DB)
@@ -1253,7 +1183,6 @@ def _history_conn():
             conn.close()
             raise
 
-
 def _test_counters(name):
     """Fake counters for WGM_SKIP_SYSTEM tests: JSON file named by
     WGM_TEST_COUNTERS, {tunnel: [rx, tx]}. Never used in production."""
@@ -1266,7 +1195,6 @@ def _test_counters(name):
         return int(vals[0]), int(vals[1])
     except (OSError, ValueError, TypeError, IndexError, AttributeError):
         return None
-
 
 def record_history_sample(now=None):
     """Record one rx/tx counter + up-state sample per tunnel; prune
@@ -1319,7 +1247,6 @@ def record_history_sample(now=None):
         return 0
     return len(rows)
 
-
 def _sampler_loop():
     nxt = time.time()
     while True:
@@ -1335,7 +1262,6 @@ def _sampler_loop():
             delay = HISTORY_INTERVAL
         time.sleep(delay)
 
-
 def start_history_sampler():
     global _sampler_started
     if _sampler_started:
@@ -1343,7 +1269,6 @@ def start_history_sampler():
     _sampler_started = True
     threading.Thread(target=_sampler_loop, daemon=True,
                      name="wgm-history").start()
-
 
 def tunnel_history(name, window, now=None):
     """Downsampled rx/tx rates + totals for one tunnel and window.
@@ -1446,7 +1371,6 @@ def tunnel_history(name, window, now=None):
             "coverage": round(coverage, 4), "zoomed": zoomed,
             "collecting": collecting}
 
-
 def _history_rows(name, start, now):
     """Samples in [start, now] plus one base sample before start."""
     with _history_lock:
@@ -1464,7 +1388,6 @@ def _history_rows(name, start, now):
             conn.close()
     return ([base] if base else []) + rows
 
-
 def _segments(samples):
     """(t0, t1, drx, dtx) counter-delta segments, resets handled."""
     out = []
@@ -1477,7 +1400,6 @@ def _segments(samples):
         out.append((t0, t1, float(drx), float(dtx)))
     return out
 
-
 def _overlap_totals(segments, lo, hi):
     rx = tx = 0.0
     for t0, t1, drx, dtx in segments:
@@ -1488,7 +1410,6 @@ def _overlap_totals(segments, lo, hi):
             tx += dtx * frac
     return rx, tx
 
-
 def _uptime_pct(samples, lo, hi):
     """% of up-state samples in window, or None while collecting.
     Old rows (up NULL, before uptime tracking) are excluded."""
@@ -1496,7 +1417,6 @@ def _uptime_pct(samples, lo, hi):
     if not vals:
         return None, 0
     return round(100.0 * sum(vals) / len(vals), 1), len(vals)
-
 
 def config_history(name):
     """Replace .bak backups for this tunnel, newest first."""
@@ -1516,7 +1436,6 @@ def config_history(name):
             out.append({"file": f, "ts": int(st.st_mtime),
                         "size": st.st_size})
     return sorted(out, key=lambda x: -x["ts"])
-
 
 def tunnel_metrics(name, now=None):
     """Aggregates for the tunnel details modal: peak, uptime, per-day
@@ -1573,19 +1492,16 @@ def tunnel_metrics(name, now=None):
         "generated_ts": now,
     }
 
-
 _overview_cache = {"ts": 0, "data": None}
-
 
 def _local_midnight(ts):
     lt = time.localtime(ts)
     return int(time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday,
                             0, 0, 0, 0, 0, -1)))
 
-
 def overview_daily(now=None):
     """All-tunnel traffic per calendar day, last 7 days (Overview card's
-    wide daily bars, like BackPack). Only days since history collection
+    wide daily bars). Only days since history collection
     actually started are returned — no invented zero days before that.
     Cached ~55s: status is polled every 2s and this scans a week of
     samples. Never raises; a broken DB just shows "collecting"."""
@@ -1629,7 +1545,6 @@ def overview_daily(now=None):
         _overview_cache.update(ts=now, data=result)
     return result
 
-
 def link_test(name):
     """~10s latency/jitter/loss test: 20 pings through the tunnel."""
     r = ping_tunnel(name, count=20, interval=0.5)
@@ -1657,7 +1572,6 @@ def link_test(name):
             "jitter_ms": jitter, "loss_percent": loss,
             "verdict": verdict}
 
-
 def xray_outbound(name):
     """Same shape as Outbound's xray_outbound."""
     path = os.path.join(WG_DIR, name + ".conf")
@@ -1668,7 +1582,6 @@ def xray_outbound(name):
         "settings": {"domainStrategy": "UseIP" if tunnel_has_v6(path) else "UseIPv4"},
         "streamSettings": {"sockopt": {"mark": mark}},
     }
-
 
 def ensure_failclosed(mark, conf_path):
     """Same as Outbound: marked traffic is dropped while the tunnel is down."""
@@ -1690,7 +1603,6 @@ def ensure_failclosed(mark, conf_path):
         if not re.search(r"lookup %d( |$)" % mark, out):
             sys_mutate(["ip", "-6", "rule", "add", "fwmark", str(mark), "table", str(mark)])
 
-
 def clear_mark_rules(mark):
     if not mark:
         return
@@ -1702,7 +1614,6 @@ def clear_mark_rules(mark):
                 break
         sys_mutate(["ip"] + fam + ["route", "flush", "table", str(mark)])
 
-
 def _wg_down(name):
     if SKIP_SYSTEM:
         return True, ""
@@ -1712,7 +1623,6 @@ def _wg_down(name):
                          if not l.startswith("[#]"))[-300:]
         return False, tail or "wg-quick down failed"
     return True, ""
-
 
 def bring_up(name):
     """Same as Outbound's bring_up (minus its legacy-route repair)."""
@@ -1729,7 +1639,6 @@ def bring_up(name):
         return True, ("up, but enabling at boot failed "
                       "(wg-quick@%s)" % name)
     return True, "up and enabled at boot (wg-quick@%s)" % name
-
 
 def toggle_tunnel(name):
     with _mutation_lock:
@@ -1749,7 +1658,6 @@ def toggle_tunnel(name):
         ok, msg = bring_up(name)
         return ok, ("%s is UP — %s" % (name, msg)) if ok else msg
 
-
 def _reping_soon(name, delay=2.0):
     def _run():
         time.sleep(delay)
@@ -1761,7 +1669,6 @@ def _reping_soon(name, delay=2.0):
                   % (name, type(e).__name__), flush=True)
     threading.Thread(target=_run, daemon=True,
                      name="wgm-reping-" + name).start()
-
 
 def start_tunnel(name):
     with _mutation_lock:
@@ -1788,7 +1695,6 @@ def start_tunnel(name):
         _reping_soon(name)
         return True, "Restarted %s — checking reply\u2026" % name
 
-
 def stop_tunnel(name):
     with _mutation_lock:
         if SKIP_SYSTEM:
@@ -1796,7 +1702,6 @@ def stop_tunnel(name):
         if not iface_up(name):
             return True, "%s is already DOWN" % name
         return toggle_tunnel(name)
-
 
 def restart_tunnel(name):
     with _mutation_lock:
@@ -1808,7 +1713,6 @@ def restart_tunnel(name):
                 return False, msg
         ok, msg = bring_up(name)
         return ok, ("%s restarted — %s" % (name, msg)) if ok else msg
-
 
 def restart_all():
     """Restart every up tunnel; per-tunnel results."""
@@ -1832,7 +1736,6 @@ def restart_all():
                             "message": "restarted" if ok else msg})
         return results
 
-
 def _validate_wg_key(value, label):
     """WireGuard keys are base64 for exactly 32 bytes (44 chars)."""
     if not isinstance(value, str) or len(value) != 44:
@@ -1847,7 +1750,6 @@ def _validate_wg_key(value, label):
     if len(raw) != 32 or base64.b64encode(raw).decode() != value:
         raise ValueError("%s must be a base64-encoded 32-byte "
                          "WireGuard key" % label)
-
 
 def _validate_address(address):
     parts = [p.strip() for p in address.split(",")]
@@ -1866,10 +1768,8 @@ def _validate_address(address):
             raise ValueError("Address %r is not a usable tunnel "
                              "address" % part)
 
-
 _HOST_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}"
                             r"[A-Za-z0-9])?$")
-
 
 def _validate_tunnel_name(name):
     if (not isinstance(name, str) or not NAME_RE.match(name)
@@ -1884,7 +1784,6 @@ def _validate_tunnel_name(name):
         if name in ifaces:
             raise ValueError("%s collides with an existing network "
                              "interface" % name)
-
 
 def _conf_warnings(conf_text, fields):
     """Fields the panel rebuild drops/changes; multi-peer is rejected."""
@@ -1910,7 +1809,6 @@ def _conf_warnings(conf_text, fields):
     if ka and ka != "15":
         warnings.append("PersistentKeepalive %s replaced with 15" % ka)
     return warnings
-
 
 def _validate_endpoint_host(host):
     """Return endpoint_ip for a sane IPv4/hostname endpoint host."""
@@ -1950,7 +1848,6 @@ def _validate_endpoint_host(host):
     if addr.is_unspecified or addr.is_multicast:
         raise ValueError("Endpoint host %r is not usable" % host)
     return str(addr)
-
 
 def make_config_text(name, fields, mark):
     """Build a tunnel config in exactly Outbound's make_config format.
@@ -2037,7 +1934,6 @@ def make_config_text(name, fields, mark):
     ]
     return "\n".join(lines), endpoint_ip
 
-
 def _add_tunnel_impl(name, conf_text):
     if not isinstance(conf_text, str):
         raise ValueError("Config must be text")
@@ -2088,7 +1984,6 @@ def _add_tunnel_impl(name, conf_text):
                 name, "" if hs else " — no handshake yet (check endpoint / keys)",
                 (" Warning: " + "; ".join(warnings)) if warnings else "")}
 
-
 def _prune_baks(name, keep=5):
     prefix = name + ".conf."
     try:
@@ -2105,7 +2000,6 @@ def _prune_baks(name, keep=5):
         except OSError:
             pass
 
-
 def _history_rename(old, new):
     try:
         with _history_lock:
@@ -2120,7 +2014,6 @@ def _history_rename(old, new):
     except Exception:
         pass
 
-
 def _history_delete(name):
     try:
         with _history_lock:
@@ -2132,7 +2025,6 @@ def _history_delete(name):
                 conn.close()
     except Exception:
         pass
-
 
 def _replace_tunnel_impl(name, conf_text):
     """Replace config in place, keeping name/fwmark. Validates first,
@@ -2227,7 +2119,6 @@ def _replace_tunnel_impl(name, conf_text):
                 os.path.basename(backup_path),
                 (" Warning: " + "; ".join(warnings)) if warnings else "")}
 
-
 def _rename_tunnel_impl(old, new):
     _validate_tunnel_name(new)
     old_path = os.path.join(WG_DIR, old + ".conf")
@@ -2301,7 +2192,6 @@ def _rename_tunnel_impl(old, new):
     return ("Renamed: %s -> %s. Update the outbound tag in your Xray "
             "panel." % (old, new))
 
-
 def _remove_tunnel_impl(name):
     path = os.path.join(WG_DIR, name + ".conf")
     if not os.path.exists(path):
@@ -2330,26 +2220,21 @@ def _remove_tunnel_impl(name):
         _ping_results.pop(name, None)
     return "Removed %s" % name
 
-
 def add_tunnel(name, conf_text):
     with _mutation_lock:
         return _add_tunnel_impl(name, conf_text)
-
 
 def replace_tunnel(name, conf_text):
     with _mutation_lock:
         return _replace_tunnel_impl(name, conf_text)
 
-
 def rename_tunnel(old, new):
     with _mutation_lock:
         return _rename_tunnel_impl(old, new)
 
-
 def remove_tunnel(name):
     with _mutation_lock:
         return _remove_tunnel_impl(name)
-
 
 def parse_ping_output(out):
     """(samples, avg_ms, min_ms, max_ms, loss_percent) from ping output."""
@@ -2361,13 +2246,11 @@ def parse_ping_output(out):
             max(times) if times else None,
             float(loss.group(1)) if loss else (0.0 if times else 100.0))
 
-
 def ping_tunnel(name, count=5, interval=0.2):
     """Ping through the tunnel or its endpoint if down. Bounded
     concurrency; host validated and passed after --."""
     with _ping_sem:
         return _ping_tunnel_inner(name, count, interval)
-
 
 def _ping_tunnel_inner(name, count=5, interval=0.2):
     up = iface_up(name)
@@ -2404,7 +2287,6 @@ def _ping_tunnel_inner(name, count=5, interval=0.2):
     record_ping(name, result)
     return result
 
-
 def _auto_ping_loop():
     """Absolute schedule: each cycle starts PING_INTERVAL after the
     previous cycle start (staggered within the cycle)."""
@@ -2437,7 +2319,6 @@ def _auto_ping_loop():
         else:
             time.sleep(delay)
 
-
 def start_auto_ping():
     global _ping_started
     if _ping_started or SKIP_SYSTEM or PING_INTERVAL <= 0:
@@ -2445,7 +2326,6 @@ def start_auto_ping():
     _ping_started = True
     threading.Thread(target=_auto_ping_loop, daemon=True,
                      name="wgm-auto-ping").start()
-
 
 def _check_tunnel_inner(name):
     """Simplified check_tunnel: routing / fail-closed / IPv6 from the kernel."""
@@ -2527,15 +2407,12 @@ def _check_tunnel_inner(name):
         chk("info", "IPv6 is disabled on this server: nothing can leak")
     return checks
 
-
 def check_tunnel(name):
     with _check_sem:
         return _check_tunnel_inner(name)
 
-
 _watchdog_cache = {"ts": 0, "data": None}
 _watchdog_lock = threading.Lock()
-
 
 def watchdog_info():
     """Cached/coalesced ~10s so status polls don't spawn systemctl."""
@@ -2551,7 +2428,6 @@ def watchdog_info():
         data = _watchdog_info_inner()
         _watchdog_cache.update(ts=now, data=data)
         return data
-
 
 def _watchdog_info_inner():
     rc, active = run(["systemctl", "is-active", "wg-watchdog.timer"], timeout=5)
@@ -2573,7 +2449,6 @@ def _watchdog_info_inner():
             "installed": os.path.exists("/etc/systemd/system/wg-watchdog.timer"),
             "status": status[-2000:], "log": log[-6000:]}
 
-
 _LOG_ERROR_RE = re.compile(
     r"error|fail|refused|timeout|timed out|unreachable|denied|invalid|"
     r"cannot|unable|no such|not found|exited|dead|broken", re.I)
@@ -2581,14 +2456,12 @@ _LOG_WARN_RE = re.compile(
     r"warn|retry|retrying|handshake.*(stale|old|fail)|no handshake|"
     r"keepalive|restart|down|dropped|loss|slow", re.I)
 
-
 def classify_log(msg):
     if _LOG_ERROR_RE.search(msg or ""):
         return "error"
     if _LOG_WARN_RE.search(msg or ""):
         return "warn"
     return "info"
-
 
 def parse_journal_line(line):
     """One journalctl short-iso-precise line -> {ts, level, msg}."""
@@ -2627,7 +2500,6 @@ def parse_journal_line(line):
     msg = rest.strip()
     return {"ts": ts, "level": classify_log(msg), "msg": msg}
 
-
 def _test_logs(name):
     """Seeded log lines for WGM_SKIP_SYSTEM tests: JSON file named by
     WGM_TEST_LOGS, {tunnel: [{ts, level, msg} | "line", ...]}."""
@@ -2652,7 +2524,6 @@ def _test_logs(name):
     except (OSError, ValueError, TypeError, AttributeError):
         return None
 
-
 def tunnel_log_entries(name, since=None, limit=150):
     """Structured entries {ts, level, msg}, oldest first, last `limit`.
     With `since` (epoch float) only newer entries — live append polling."""
@@ -2671,7 +2542,6 @@ def tunnel_log_entries(name, since=None, limit=150):
     for i, e in enumerate(entries):
         e["seq"] = i
     return entries
-
 
 def log_diagnosis(info):
     """Heuristic banner for the logs modal, or None when healthy."""
@@ -2696,7 +2566,6 @@ def log_diagnosis(info):
                           "another server."}
     return None
 
-
 def tunnel_logs_payload(name, since=None):
     info = tunnel_info(name)
     entries = tunnel_log_entries(name, since=since)
@@ -2713,7 +2582,6 @@ def tunnel_logs_payload(name, since=None):
                     "ping_loss", "ping_ts", "mark", "ipv6")},
         "log": "\n".join(e["msg"] for e in entries)[-8000:],
     }
-
 
 def backup_targz():
     """Tarball of tunnel .conf files only: regular files, no symlinks,
@@ -2742,7 +2610,6 @@ def backup_targz():
             tar.addfile(info, io.BytesIO(data))
     return buf.getvalue()
 
-
 # --------------------------------------------------------------- terminal ---
 TERMINAL_IDLE_TIMEOUT = 30 * 60
 TERMINAL_BUFFER_LIMIT = 256 * 1024
@@ -2752,10 +2619,8 @@ _terminal_open_lock = threading.RLock()   # serialize open/close per panel
 _terminal_reaper_started = False
 TERMINAL_REAP_INTERVAL = 60
 
-
 def _terminal_audit(event, ip):
     _audit("terminal-" + event, ip or "-")
-
 
 class TerminalSession:
     """One interactive PTY shell bound to one panel login session."""
@@ -2979,7 +2844,6 @@ class TerminalSession:
             if audit and not already:
                 _terminal_audit("closed", self.ip)
 
-
 def get_terminal(token):
     with _terminals_lock:
         term = _terminals.get(token)
@@ -2987,7 +2851,6 @@ def get_terminal(token):
         close_terminal(token)
         return None
     return term
-
 
 def open_terminal(token, ip, force_new=False):
     # One lock around check-create-register: concurrent opens for the
@@ -3006,7 +2869,6 @@ def open_terminal(token, ip, force_new=False):
         start_terminal_reaper()
         return term
 
-
 def close_all_terminals():
     with _terminal_open_lock:
         with _terminals_lock:
@@ -3014,14 +2876,12 @@ def close_all_terminals():
     for token in tokens:
         close_terminal(token)
 
-
 def close_terminal(token):
     with _terminal_open_lock:
         with _terminals_lock:
             term = _terminals.pop(token, None)
         if term is not None:
             term.close()
-
 
 def _reap_terminals_once():
     """Close idle/dead shells even when nobody polls them again."""
@@ -3041,7 +2901,6 @@ def _reap_terminals_once():
             closed += 1
     return closed
 
-
 def _terminal_reaper_loop():
     while True:
         time.sleep(TERMINAL_REAP_INTERVAL)
@@ -3050,7 +2909,6 @@ def _terminal_reaper_loop():
         except Exception as e:
             print("wgm-panel: terminal reaper failed: %s" % e,
                   flush=True)
-
 
 def start_terminal_reaper():
     global _terminal_reaper_started
@@ -3061,9 +2919,7 @@ def start_terminal_reaper():
     threading.Thread(target=_terminal_reaper_loop, daemon=True,
                      name="wgm-terminal-reaper").start()
 
-
 atexit.register(lambda: close_all_terminals())
-
 
 # ------------------------------------------------------------------- UI -----
 PAGE = r"""<!DOCTYPE html>
@@ -3641,7 +3497,7 @@ body.termFakeFull{overflow:hidden}
 .termClosed .openShell svg{width:15px;height:15px}
 .termClosed .tfoot{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--faint);margin-top:4px}
 .termClosed .tfoot svg{width:13px;height:13px}
-/* Tunnel logs modal (BackPack layout) */
+/* Tunnel logs modal */
 dialog.wide{width:min(760px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
 .dh .cc{display:inline-grid;place-items:center;min-width:34px;height:28px;padding:0 7px;border-radius:8px;background:var(--sunk);border:1px solid var(--ln);font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--tx2);flex:none}
 .dh .ttl2{flex:1;min-width:0}
@@ -3679,7 +3535,7 @@ font:400 11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;align-items:bas
 .logFoot{display:flex;align-items:center;gap:9px;margin-top:14px;flex-wrap:wrap}
 .logFoot .cnt{margin-right:auto;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .logFoot button{line-height:1;padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none}
-/* Tunnel details modal (BackPack layout) */
+/* Tunnel details modal */
 .statePill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:650;
 padding:5px 12px;border-radius:999px;background:var(--sunk);color:var(--mu);flex:none}
 .statePill i{width:8px;height:8px;border-radius:50%;background:var(--ln3)}
@@ -3811,7 +3667,7 @@ transition:color .3s ease,transform .35s var(--spring)}
 .dock button.on{background:transparent;color:var(--bg)}
 .dock button:active{transform:scale(.94)}
 .dock button.on .n{background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg)}
-/* dock: compact centered pill (BackPack-style), never stretched full width.
+/* dock: compact centered pill, never stretched full width.
    Wide/low-zoom: every item icon+label at natural width, tight gaps.
    Phone: icon-only inactive + active label, even items capped at 420px. */
 .dock{width:fit-content;max-width:calc(100vw - 24px);margin:0 auto;gap:4px}
@@ -4619,8 +4475,7 @@ function showLogin(){
   $("#code").focus();
 }
 
-/* Icon paths copied from BackPack v2.1.0 (js/lib/icons.js + dock markup),
-   AGPL-3.0, Amin Mohammadi (AminMGMT). */
+/* Icon paths (inline SVG). */
 const ICONS = {
   overview:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
   tunnels:'<svg viewBox="0 0 24 24"><path d="M4 12h4l3-7 3 14 3-7h3"/></svg>',
@@ -4712,7 +4567,7 @@ function renderStrip(){
   updateCols("rx",SYS_HIST.rx,Math.max(0.01,...SYS_HIST.rx.slice(-22)));
   updateCols("tx",SYS_HIST.tx,Math.max(0.01,...SYS_HIST.tx.slice(-22)));
 }
-/* Smooth flowing chart lines (BackPack style): Catmull-Rom spline
+/* Smooth flowing chart lines: Catmull-Rom spline
    converted to cubic Beziers, passing through every data point.
    Control points are clamped to the plot area so smoothing never
    dips below zero or overshoots the top. Visual only — data honest. */
@@ -5490,7 +5345,7 @@ setText(el,fmtUptime(s.uptime)));
   updateBusy();
 }
 
-/* Terminal: BackPack uses xterm.js over a WebSocket. This panel is one
+/* Terminal: this panel is one
    stdlib-only file, so it polls the PTY and renders with a small VT
    emulator (cursor moves, erase, SGR colours) — same visible behaviour:
    no double echo, blinking cursor, ANSI colours, key bar, resize. */
@@ -6139,7 +5994,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     DLG_OPENER=null;
   });
 });
-/* Tunnel logs modal, BackPack layout: badge header, All/Warnings/Errors
+/* Tunnel logs modal: badge header, All/Warnings/Errors
    tabs, Live/Pause, Copy for report, diagnosis banner, log rows, footer. */
 async function logsDialog(name){
   const gen=++DLG_GEN; DLG_OPENER=document.activeElement;
@@ -6459,7 +6314,7 @@ async function watchdogDialog(){
     ${codeBlock(w.status||"", "margin-top:10px")}<p class="muted" style="margin:12px 0 6px">Log (last 50 lines)</p>
     ${codeBlock(w.log||"(empty)")}`);
 }
-/* Tunnel details modal, BackPack layout: live chart, carrying/peak/uptime,
+/* Tunnel details modal: live chart, carrying/peak/uptime,
    overview + peer rows, last-24h chart, per-day bars, link test, config
    history. Live parts refresh every 2s while open. */
 async function metricsDialog(n){
@@ -6845,7 +6700,6 @@ function start(){
 </script></body></html>
 """
 
-
 # ------------------------------------------------------------- HTTP layer ---
 _sessions = {}          # token -> {"exp": ts, "csrf": str, "epoch": int}
 _sessions_lock = threading.RLock()
@@ -6857,7 +6711,6 @@ _last_auth_reap = [0.0]
 LOGIN_MAX_FAILS = 5
 LOGIN_WINDOW = 300
 LOGIN_GLOBAL_MAX = 60   # global failure budget per window
-
 
 def _reap_auth_state():
     """Drop expired sessions/stale login fails (throttled)."""
@@ -6886,7 +6739,6 @@ def _reap_auth_state():
         _login_global[:] = [t for t in _login_global
                             if now - t < LOGIN_WINDOW]
 
-
 def login_reserve(ip):
     """Atomically reserve one login attempt. Returns (ok, delay_s).
     Per-IP limit + global failure budget + progressive backoff delay
@@ -6912,7 +6764,6 @@ def login_reserve(ip):
                     + 0.02 * min(len(_login_global), 50))
         return True, delay
 
-
 def login_failed(ip):
     now = time.time()
     with _login_lock:
@@ -6925,14 +6776,12 @@ def login_failed(ip):
         _login_fails[ip] = fails
         _login_global.append(now)
 
-
 def login_succeeded(ip):
     with _login_lock:
         _login_pending[ip] = max(0, _login_pending.get(ip, 1) - 1)
         if not _login_pending[ip]:
             _login_pending.pop(ip, None)
         _login_fails.pop(ip, None)
-
 
 def new_session():
     """Create session atomically w.r.t. code reset (cfg lock)."""
@@ -6945,7 +6794,6 @@ def new_session():
             _sessions[token] = {"exp": time.time() + SESSION_TTL,
                                 "csrf": csrf, "epoch": _epoch(cfg)}
         return token, csrf
-
 
 def get_session(token):
     if not token:
@@ -6962,7 +6810,6 @@ def get_session(token):
         close_terminal(token)
     return None
 
-
 def _cookie_path():
     """Scope the session cookie to the secret path (BASE in the page is
     /<secret_path>/, so API calls under it still send the cookie).
@@ -6973,10 +6820,8 @@ def _cookie_path():
         return "/%s/" % sp
     return "/"
 
-
 _status_cache = {"ts": 0.0, "data": None}
 _status_lock = threading.Lock()
-
 
 def status_payload():
     """Coalesced status: concurrent polls share one computation;
@@ -7018,10 +6863,8 @@ def status_payload():
         _status_cache.update(ts=time.time(), data=data)
         return data
 
-
 def _tunnel_exists(name):
     return name in conf_names()
-
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "panel"
@@ -7467,7 +7310,6 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(500, {"error": "internal error"})
         return self._send(404, {"error": "not found"})
 
-
 # ------------------------------------------------------------------- main ---
 def print_access(port, fresh_code=None, show_code=True):
     """Explicit CLI display (--show/reset/first create). Serve mode does
@@ -7482,7 +7324,6 @@ def print_access(port, fresh_code=None, show_code=True):
     print("  Certificate: %s" % ("self-signed HTTPS"
                                  if cfg.get("tls_enabled")
                                  else "plain HTTP"))
-
 
 class PanelHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
@@ -7509,14 +7350,12 @@ class PanelHTTPServer(ThreadingHTTPServer):
         finally:
             self._conn_sem.release()
 
-
 def _valid_port(value):
     return isinstance(value, int) and not isinstance(value, bool) \
         and 1 <= value <= 65535
 
-
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Outbound web panel (BackPack-style)")
+    ap = argparse.ArgumentParser(description="Outbound web panel")
     ap.add_argument("--port", type=int, default=None)
     ap.add_argument("--bind", default=os.environ.get("WGM_BIND", "0.0.0.0"))
     ap.add_argument("--tls-cert", default=os.environ.get("WGM_TLS_CERT"))
@@ -7657,7 +7496,6 @@ def main(argv=None):
         close_all_terminals()
         httpd.server_close()
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

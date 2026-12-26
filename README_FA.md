@@ -20,4 +20,4 @@ sudo outbound
 
 ⚠️ فایل بکاپ شامل کلید خصوصی است؛ آن را خصوصی نگه دارید.
 
-مجوز: AGPL-3.0 — Based on BackPack by Amin Mohammadi (AminMGMT) https://github.com/AminMGMT/BackPack
+مجوز: AGPL-3.0

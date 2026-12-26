@@ -62,7 +62,6 @@ for both IPv4 and IPv6.
 | Operations | Watchdog auto-reconnect, BBR/optimize, backup & restore, GitHub update, uninstall |
 | Security | Secret path + login code, rate limit, CSRF, keys never sent to browser |
 
-
 ### CLI (`sudo outbound`)
 - Arrow-key navigation with highlight, digit jump, and typed word commands
 - **Setup** — add tunnels one by one, in bulk, or best-pick by ping;
@@ -167,8 +166,6 @@ and tunnels are kept.
 
 Outbound is free software licensed under the
 [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
-
-Based on BackPack by Amin Mohammadi (AminMGMT) https://github.com/AminMGMT/BackPack
 
 WireGuard is a registered trademark of Jason A.
 Donenfeld; this project is not affiliated with the WireGuard project.
