@@ -10,3 +10,17 @@
 
 - **Traffic:** kernel — WireGuard kernel module via `wg-quick`, kernel policy routing (fwmark + per-tunnel tables, fail-closed blackhole).
 - **Management:** userspace — Bash CLI, Python 3 stdlib web panel, Bash watchdog on a systemd timer.
+
+## How a tunnel works
+
+```
+Xray / app ──fwmark──▶ routing table N ──▶ wg-<country> ──▶ WireGuard peer (exit)
+                              │
+                              └─ tunnel down? blackhole route drops traffic (fail-closed, no leak)
+```
+
+1. You paste a WireGuard `.conf`; Outbound assigns a unique fwmark + routing table.
+2. `wg-quick` brings the interface up in the kernel; handshake with the exit peer.
+3. Apps (Xray outbound with that fwmark) send traffic into table N, which routes only via that tunnel.
+4. If the tunnel dies, the blackhole route drops marked traffic instead of leaking via the main connection.
+5. Watchdog checks handshakes and restarts stale tunnels; panel pings through each tunnel and shows real state.
