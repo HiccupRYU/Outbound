@@ -340,8 +340,6 @@ read_choice() {
   local __var="$1" __max="$2"; shift 2
   _choice_loop "$__var" "$__max" 1 "$(menu_prompt "$__max")" "$@"
 }
-# bp_rule: thin gray rule, 51 chars (clamped to terminal)
-bp_rule() { local w=51; [ "$COLS" -lt 53 ] && w=$(( COLS - 2 )); printf '  %s%s%s\n' "$GRAY" "$(rep ─ $w)" "$NC"; }
 # bp_confirm QUESTION : confirm prompt "? Are You Sure (y/N): "
 bp_confirm() { local a=""; prompt_read a "  ${WHITE}?${NC} ${LIGHT}$1 ${GRAY}(y/N)${NC}${LIGHT}: ${NC}" || return 1; [[ "$a" =~ ^[Yy]$ ]]; }
 # stat_row LABEL VALUE [VALUECOLOUR] : plain aligned row "  Label        value"
@@ -5119,7 +5117,6 @@ panel_menu() {
     panel_info_load
     BP_LABW=18
     ui_title "Web Panel"
-    bp_rule
     if panel_installed && panel_running; then
       stat_row "Status" "● Running" "$LIGHT"
     elif panel_installed; then
@@ -5135,7 +5132,6 @@ panel_menu() {
         stat_row "Login Code" "(reset to show)" "$GRAY"
       fi
     fi
-    bp_rule
     echo ""
     local panel_max=6
     if panel_installed; then
